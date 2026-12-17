@@ -1073,49 +1073,126 @@ input[type="file"]::file-selector-button {
 /* ===== Swipe cards (open view) ===== */
 .swipe-deck {
   position: relative;
-  width: min(22rem, 86vw);
-  min-height: 16rem;
+  width: min(23rem, 88vw);
+  min-height: 18rem;
   display: grid;
   place-items: center;
   cursor: pointer;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  isolation: isolate;
 }
+/* Two cards peeking from behind the top card */
+.swipe-deck::before,
+.swipe-deck::after {
+  content: "";
+  position: absolute;
+  width: 90%;
+  height: 84%;
+  border-radius: 16px;
+  border: 1px solid rgba(181, 0, 46, 0.16);
+  box-shadow: 0 12px 24px -16px rgba(40, 0, 20, 0.4);
+  z-index: -1;
+}
+.swipe-deck::before {
+  transform: translateY(9px) rotate(3deg);
+  background: linear-gradient(160deg, #fff4f1, #ffdfe5);
+}
+.swipe-deck::after {
+  transform: translateY(4px) rotate(-2deg);
+  background: linear-gradient(160deg, #fff8ee, #ffe9d8);
+}
+
 .swipe-card {
   position: relative;
+  z-index: 1;
   width: 100%;
-  min-height: 15rem;
+  min-height: 16rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.9rem;
-  padding: 2.8rem 1.6rem 1.8rem;
-  border-radius: 10px;
-  background: #fff;
+  gap: 0.8rem;
+  padding: 3rem 1.7rem 2.2rem;
+  border: 1.5px solid rgba(181, 0, 46, 0.28);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 209, 102, 0.38) 0 4.5rem, transparent 4.7rem),
+    radial-gradient(circle at 88% 88%, rgba(181, 0, 46, 0.13) 0 5rem, transparent 5.2rem),
+    repeating-linear-gradient(135deg, rgba(181, 0, 46, 0.035) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #fffaf4 0%, #fff3f4 52%, #ffe6ec 100%);
   color: var(--bday-ink);
   text-align: center;
-  box-shadow: 0 26px 44px -22px rgba(40, 0, 20, 0.55);
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 255, 255, 0.8),
+    inset 0 0 0 7px rgba(246, 196, 83, 0.5),
+    0 3px 0 rgba(255, 255, 255, 0.9),
+    0 26px 44px -22px rgba(40, 0, 20, 0.55);
+  transform: rotate(-0.8deg);
   overflow: hidden;
+}
+/* Foil frame and a tiny corner star, like a printed greeting card */
+.swipe-card::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px dashed rgba(181, 0, 46, 0.28);
+  border-radius: 11px;
+  pointer-events: none;
+}
+.swipe-card::after {
+  content: "✦";
+  position: absolute;
+  bottom: 10px;
+  left: 18px;
+  color: rgba(181, 0, 46, 0.35);
+  font-size: 1rem;
+  pointer-events: none;
+}
+.swipe-ribbon {
+  position: absolute;
+  top: -4px;
+  right: 24px;
+  width: 34px;
+  height: 78px;
+  border-radius: 0 0 4px 4px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  background: linear-gradient(180deg, #ff9db0 0%, #d9284f 55%, #8f0024 100%);
+  box-shadow: 0 6px 12px rgba(40, 0, 20, 0.25);
+  opacity: 0.92;
+  pointer-events: none;
+}
+.swipe-ribbon::after {
+  content: "";
+  position: absolute;
+  inset: 0 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 45%);
 }
 .swipe-badge {
   position: absolute;
   top: 14px;
   left: 50%;
+  z-index: 2;
   transform: translateX(-50%);
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.7rem;
+  height: 2.7rem;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8aa0, #b5002e 70%);
-  color: #ffd6dd;
-  font-size: 1rem;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  border-radius: 48% 52% 45% 55% / 52% 45% 55% 48%;
+  background: radial-gradient(circle at 32% 28%, #ffb3c1 0%, #e23b5f 48%, #a1002b 100%);
+  color: #ffe7ec;
+  font-size: 1.05rem;
+  box-shadow:
+    0 0 0 3px rgba(246, 196, 83, 0.75),
+    0 0 0 5px rgba(255, 255, 255, 0.65),
+    0 6px 12px rgba(40, 0, 20, 0.28);
 }
 .swipe-no {
-  margin: 0;
+  position: relative;
+  z-index: 2;
+  margin: 0.6rem 0 0;
+  font-family: var(--font-serif);
   color: var(--bday-accent);
   text-transform: uppercase;
   letter-spacing: 0.2em;
@@ -1123,28 +1200,76 @@ input[type="file"]::file-selector-button {
   font-weight: 700;
 }
 .swipe-text {
+  position: relative;
+  z-index: 2;
   margin: 0;
   font-family: var(--font-hand);
   font-size: clamp(1.8rem, 6vw, 2.5rem);
   line-height: 1.2;
   max-width: 100%;
   overflow-wrap: anywhere;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.swipe-sign {
+  position: relative;
+  z-index: 2;
+  margin: 0.2rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(181, 0, 46, 0.65);
+}
+.swipe-sign::before,
+.swipe-sign::after {
+  content: "—";
+  margin: 0 0.5rem;
+  opacity: 0.5;
 }
 .swipe-big {
   position: absolute;
   right: 1rem;
   bottom: -1.4rem;
+  z-index: 0;
   margin: 0;
   font-family: var(--font-serif);
   font-size: 8rem;
   line-height: 1;
   color: var(--bday-accent);
-  opacity: 0.08;
+  opacity: 0.1;
   pointer-events: none;
 }
 
+/* Friendship colourway */
+.swipe-card.friendship {
+  border-color: rgba(123, 92, 255, 0.3);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(62, 207, 142, 0.25) 0 4.5rem, transparent 4.7rem),
+    radial-gradient(circle at 88% 88%, rgba(246, 196, 83, 0.35) 0 5rem, transparent 5.2rem),
+    repeating-linear-gradient(135deg, rgba(123, 92, 255, 0.04) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #fffdf6 0%, #fff6e6 52%, #ffeab9 100%);
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 255, 255, 0.85),
+    inset 0 0 0 7px rgba(62, 207, 142, 0.45),
+    0 3px 0 rgba(255, 255, 255, 0.9),
+    0 26px 44px -22px rgba(40, 0, 20, 0.55);
+}
+.swipe-card.friendship::before { border-color: rgba(123, 92, 255, 0.28); }
+.swipe-card.friendship::after { content: "★"; color: rgba(123, 92, 255, 0.4); }
+.swipe-card.friendship .swipe-ribbon {
+  background: linear-gradient(180deg, #9ee7c6 0%, #3ecf8e 55%, #1e8d63 100%);
+}
+.swipe-card.friendship .swipe-badge {
+  background: radial-gradient(circle at 32% 28%, #cfc2ff 0%, #7b5cff 55%, #4a2db8 100%);
+  color: #fff5c9;
+}
+.swipe-card.friendship .swipe-no,
+.swipe-card.friendship .swipe-sign { color: #5c45a8; }
+.swipe-card.friendship .swipe-big { color: #7b5cff; }
+
 @media (max-width: 560px) {
   .swipe-pick { grid-template-columns: 1fr; }
-  .swipe-deck { min-height: 15rem; }
-  .swipe-card { min-height: 14rem; padding: 2.6rem 1.2rem 1.6rem; }
+  .swipe-deck { min-height: 16.5rem; }
+  .swipe-card { min-height: 15.5rem; padding: 2.8rem 1.3rem 2rem; }
+  .swipe-ribbon { right: 18px; width: 28px; height: 68px; }
 }

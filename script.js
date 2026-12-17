@@ -328,8 +328,12 @@ function initSwipes(type) {
   swipeIndex = 0;
   $("swipeKicker").textContent = swipeType === "love" ? "Little love notes" : "Friendship notes";
   $("swipeTitle").textContent = swipeType === "love" ? "Love swipes" : "Friendship swipes";
-  const badge = $("swipeCard").querySelector(".swipe-badge");
+  const card = $("swipeCard");
+  card.classList.toggle("friendship", swipeType === "friendship");
+  const badge = card.querySelector(".swipe-badge");
   if (badge) badge.textContent = swipeType === "love" ? "♥" : "★";
+  const sign = card.querySelector(".swipe-sign");
+  if (sign) sign.textContent = swipeType === "love" ? "happy birthday · for you" : "happy birthday · best friend";
   renderSwipe(0);
 }
 function renderSwipe(dir) {
