@@ -1070,6 +1070,30 @@ input[type="file"]::file-selector-button {
 .swipe-option-title { font-weight: 700; color: #5a3d42; }
 .swipe-option-sub { font-size: 0.82rem; color: #8a7068; line-height: 1.35; }
 
+/* ===== Optional custom card words (compose) ===== */
+.swipe-custom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.swipe-custom-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.swipe-custom-field > span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #8a7068;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.swipe-custom {
+  font-size: 0.92rem;
+  padding: 10px 12px;
+}
+.swipe-custom::placeholder { font-style: italic; }
+
 /* ===== Swipe cards (open view) ===== */
 .swipe-deck {
   position: relative;
@@ -1268,7 +1292,7 @@ input[type="file"]::file-selector-button {
 .swipe-card.friendship .swipe-big { color: #7b5cff; }
 
 @media (max-width: 560px) {
-  .swipe-pick { grid-template-columns: 1fr; }
+  .swipe-pick, .swipe-custom-grid { grid-template-columns: 1fr; }
   .swipe-deck { min-height: 16.5rem; }
   .swipe-card { min-height: 15.5rem; padding: 2.8rem 1.3rem 2rem; }
   .swipe-ribbon { right: 18px; width: 28px; height: 68px; }

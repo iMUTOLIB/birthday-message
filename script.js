@@ -31,6 +31,7 @@ let pageDrag = { active: false, x: 0, y: 0, dx: 0, suppress: false };
 /* Swipe cards */
 let swipeType = "love";
 let swipeIndex = 0;
+let customSwipes = [];
 const SWIPES = {
   love: [
     "You make ordinary days feel special.",
@@ -68,6 +69,18 @@ function getSwipeType(data) {
   return data && data.swipeType === "friendship" ? "friendship" : "love";
 }
 
+function getCustomSwipes(data) {
+  return Array.isArray(data && data.swipes)
+    ? data.swipes.map((s) => (typeof s === "string" ? s.trim() : ""))
+    : [];
+}
+
+/* Blank custom lines fall back to the built-in line for that card */
+function getSwipeItems() {
+  const fallback = SWIPES[swipeType] || SWIPES.love;
+  return fallback.map((line, i) => (customSwipes[i] || "").trim() || line);
+}
+
 /* ---------- View switching ---------- */
 function showCompose() {
   document.body.classList.remove("open-active");
@@ -95,6 +108,7 @@ function showOpenView(data) {
   const from = (data.from || "").trim();
   const message = (data.message || "").trim();
   swipeType = getSwipeType(data);
+  customSwipes = getCustomSwipes(data);
 
   $("letterTo").textContent = to ? `Dear ${to},` : "Dear friend,";
   renderLetterBody(message);
@@ -337,7 +351,7 @@ function initSwipes(type) {
   renderSwipe(0);
 }
 function renderSwipe(dir) {
-  const items = SWIPES[swipeType] || SWIPES.love;
+  const items = getSwipeItems();
   const total = items.length;
   const text = items[swipeIndex] || "";
   $("swipeNo").textContent = `${swipeIndex + 1} of ${total}`;
@@ -358,7 +372,7 @@ function renderSwipe(dir) {
   }
 }
 function swipeStep(dir) {
-  const items = SWIPES[swipeType] || SWIPES.love;
+  const items = getSwipeItems();
   if (dir > 0) {
     if (swipeIndex < items.length - 1) { swipeIndex++; renderSwipe(1); }
     else { goStory(storyIndex + 1); }
@@ -555,6 +569,9 @@ form.addEventListener("submit", (e) => {
   if (!openAtValue) { $("openAt").focus(); return; }
 
   const swipeChoice = (document.querySelector('input[name="swipeType"]:checked') || {}).value || "love";
+  const custom = Array.from(document.querySelectorAll(".swipe-custom")).map((input) => input.value.trim());
+  while (custom.length && !custom[custom.length - 1]) custom.pop();
+
   const data = {
     to: $("to").value.trim(),
     from: $("from").value.trim(),
@@ -562,6 +579,8 @@ form.addEventListener("submit", (e) => {
     swipeType: swipeChoice,
     openAt: new Date(openAtValue).toISOString(),
   };
+  if (custom.length) data.swipes = custom;
+  customSwipes = custom;
 
   const url = location.href.split("#")[0] + "#w=" + encodeData(data);
   $("shareLink").value = url;
@@ -578,6 +597,19 @@ function updateCount() { msgCount.textContent = `${msgField.value.length} / 600`
 msgField.addEventListener("input", updateCount);
 updateCount();
 
+/* Show the built-in line as the placeholder for each optional custom card */
+function updateSwipePlaceholders() {
+  const type = (document.querySelector('input[name="swipeType"]:checked') || {}).value || "love";
+  const fallback = SWIPES[type] || SWIPES.love;
+  document.querySelectorAll(".swipe-custom").forEach((input, i) => {
+    input.placeholder = `Default: ${fallback[i] || ""}`;
+  });
+}
+document.querySelectorAll('input[name="swipeType"]').forEach((radio) => {
+  radio.addEventListener("change", updateSwipePlaceholders);
+});
+updateSwipePlaceholders();
+
 /* ---------- Copy link ---------- */
 $("copyBtn").addEventListener("click", async () => {
   const input = $("shareLink");
@@ -592,7 +624,9 @@ $("againBtn").addEventListener("click", () => {
   form.reset();
   const checked = document.querySelector('input[name="swipeType"][value="love"]');
   if (checked) checked.checked = true;
+  customSwipes = [];
   updateCount();
+  updateSwipePlaceholders();
   $("result").hidden = true;
   $("linkWarning").hidden = true;
   $("to").focus();
