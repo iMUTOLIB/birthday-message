@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Birthday Letters — a letter they have to unseal</title>
+  <meta name="description" content="Write a birthday letter, seal it with a wax stamp and send a link. They break the seal to open it. Free, no signup." />
+  <meta name="theme-color" content="#ffd6dc" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎂%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <div class="balloons" aria-hidden="true">
+    <span class="balloon b1"></span>
+    <span class="balloon b2"></span>
+    <span class="balloon b3"></span>
+    <span class="balloon b4"></span>
+    <span class="balloon b5"></span>
+  </div>
+
+  <!-- ================= COMPOSE ================= -->
+  <main id="compose" class="view">
+    <header class="site-head">
+      <a class="logo" href="./">🎂 <span>Birthday Letters</span></a>
+    </header>
+
+    <section class="hero">
+      <h1>Make a birthday letter<br />they have to <em>unseal</em></h1>
+      <p class="lede">
+        Write a birthday message, add a few memories, seal it with a wax stamp and send the link.
+        They break the seal and swipe through the letter, your photos &amp; videos and the cake. 🎉
+      </p>
+    </section>
+
+    <form id="composeForm" class="card form-card">
+      <div class="field-row">
+        <div class="field">
+          <label for="to">To</label>
+          <input id="to" name="to" type="text" placeholder="e.g. Eni" maxlength="40" required />
+        </div>
+        <div class="field">
+          <label for="from">From</label>
+          <input id="from" name="from" type="text" placeholder="e.g. Abdul" maxlength="40" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="message">Birthday message</label>
+        <textarea id="message" name="message" rows="4" maxlength="600" required
+          placeholder="Happy birthday! Wishing you a day full of cake, laughter and everything you love…"></textarea>
+        <span class="counter" id="msgCount">0 / 600</span>
+        <span class="hint-inline">Tip: this is page one of three — then your memories, then the cake.</span>
+      </div>
+
+      <div class="field">
+        <label for="photo">Photos or videos of your memories <span class="muted">(optional)</span></label>
+        <input id="photo" name="photo" type="file" accept="image/*,video/*" multiple />
+        <div class="photo-preview" id="photoPreview" hidden></div>
+        <span class="hint-inline" id="photoHint">Add up to 6 photos or short videos — they become the memories page. Add an optional note for each one (otherwise it says “US”).</span>
+      </div>
+
+      <div class="field">
+        <label for="openAt">Don't open until <span class="muted">(birthday date &amp; time)</span></label>
+        <input id="openAt" name="openAt" type="datetime-local" required />
+      </div>
+
+      <button class="btn primary big" type="submit">Seal the letter 💌</button>
+    </form>
+
+    <section id="result" class="card result-card" hidden>
+      <h2>Your letter is sealed! 🎉</h2>
+      <p>Send this link to the birthday person. The whole letter is inside it.</p>
+      <div class="link-row">
+        <input id="shareLink" type="text" readonly />
+        <button id="copyBtn" class="btn" type="button">Copy</button>
+      </div>
+      <div class="result-actions">
+        <a id="previewBtn" class="btn ghost" href="#" target="_blank" rel="noopener">Open preview</a>
+        <button id="againBtn" class="btn ghost" type="button">Make another</button>
+      </div>
+      <p id="linkWarning" class="warn" hidden>⚠️ This link is very long because of the photos/videos. Some messaging apps may cut it off.</p>
+      <p class="hint">Anyone with the link can read it, so share it only with the birthday person.</p>
+    </section>
+
+    <footer class="site-foot">Made for birthdays · A letter they have to unseal · Created by <strong>iDee</strong></footer>
+  </main>
+
+  <!-- ================= OPEN ================= -->
+  <main id="openView" class="view" hidden>
+    <section id="envelopeScene" class="scene">
+      <p class="eyebrow">You've received a sealed birthday letter 🎉</p>
+
+      <div class="envelope-wrap">
+        <div class="envelope" id="envelope">
+          <div class="env-back"></div>
+          <div class="letter-peek"></div>
+          <div class="env-front"></div>
+          <div class="env-flap"></div>
+          <button class="seal" id="sealBtn" type="button" aria-label="Break the seal and open the letter">
+            <span>🎂</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="tap-hint" id="tapHint">Tap the envelope to open</p>
+      <p class="countdown" id="countdown" hidden></p>
+    </section>
+
+    <section id="letterView" class="letter-view" hidden>
+      <div class="story">
+        <div class="story-top">
+          <div class="segbar" id="segbar" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-label="Progress"></div>
+          <div class="story-nav">
+            <button class="story-back" id="storyBack" type="button" hidden>← Back</button>
+            <span class="story-nav-gap" aria-hidden="true"></span>
+            <div class="story-nav-right">
+              <button class="mute" id="musicBtn" type="button" aria-label="Play music" aria-pressed="false" hidden>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                  <path class="mute-wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+                  <path class="mute-cross" d="m16 9 6 6m0-6-6 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="story-stage" id="storyStage">
+          <!-- Page 1: the letter / wishes -->
+          <section class="story-page" id="pageLetter" aria-label="Your birthday letter">
+            <div class="page-inner">
+              <p class="story-kicker">Happy Birthday</p>
+              <article class="letter-card" id="letterCard" tabindex="0" aria-label="The letter. Tap to reveal it all at once.">
+                <span class="card-bow" aria-hidden="true"><i></i></span>
+                <div class="letter-stamp" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M24 40S8 30.5 8 19.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 16 6.5C40 30.5 24 40 24 40Z" />
+                  </svg>
+                </div>
+                <p id="letterTo" class="letter-to"></p>
+                <div id="letterBody" class="letter-body"></div>
+                <p id="letterFrom" class="letter-from"></p>
+              </article>
+              <button class="btn story-btn" id="letterNext" type="button" disabled>Continue</button>
+            </div>
+          </section>
+
+          <!-- Page 2: photos/videos of memories -->
+          <section class="story-page" id="pageMemories" aria-label="Photos and videos of your memories">
+            <div class="page-inner">
+              <h1 class="story-title memory-title" id="memoryTitle">US</h1>
+              <div class="memory-deck" id="memoryDeck" role="button" tabindex="0" aria-label="Photos and videos of your memories. Tap for the next one."></div>
+              <div class="story-dots" id="memoryDots" aria-hidden="true"></div>
+              <p class="story-hint" id="memoryHint">Tap for the next memory</p>
+              <button class="btn story-btn" id="memoryNext" type="button">Next memory</button>
+            </div>
+          </section>
+
+          <!-- Page 3: the cake -->
+          <section class="story-page" id="pageFinale" aria-label="Make a wish">
+            <div class="page-inner">
+              <h2 class="story-title" id="cakeTitle">Make a wish</h2>
+              <p class="story-hint" id="cakeHint">Tap each flame to blow it out.</p>
+
+              <svg class="cake-svg" viewBox="0 0 240 230" role="group" aria-label="Birthday cake with five candles">
+                <defs>
+                  <radialGradient id="cake-glow">
+                    <stop offset="0" stop-color="#ffd166" stop-opacity=".9" />
+                    <stop offset="1" stop-color="#ffd166" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="cake-flame" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0" stop-color="#ff7b00" />
+                    <stop offset=".6" stop-color="#ffc300" />
+                    <stop offset="1" stop-color="#fff3a8" />
+                  </linearGradient>
+                  <linearGradient id="cake-shade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fff" stop-opacity=".35" />
+                    <stop offset="1" stop-color="#000" stop-opacity=".12" />
+                  </linearGradient>
+                </defs>
+
+                <g fill="#fff" aria-hidden="true">
+                  <path class="spark" d="M20 60l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" />
+                  <path class="spark" style="animation-delay:-.6s" d="M215 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
+                  <path class="spark" style="animation-delay:-1.1s" d="M205 120l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8z" />
+                  <path class="spark" style="animation-delay:-.2s" d="M32 130l1.8 4 4 1.8-4 1.8-1.8 4-1.8-4-4-1.8 4-1.8z" />
+                </g>
+
+                <ellipse cx="120" cy="214" rx="108" ry="12" fill="#000" opacity=".12" />
+                <ellipse cx="120" cy="208" rx="104" ry="13" fill="var(--paper)" />
+                <ellipse cx="120" cy="206" rx="104" ry="13" fill="none" stroke="var(--accent)" stroke-opacity=".5" stroke-width="2" />
+
+                <path d="M30 150h180v52c0 7-40 12-90 12s-90-5-90-12z" fill="var(--env)" />
+                <path d="M30 150h180v52c0 7-40 12-90 12s-90-5-90-12z" fill="url(#cake-shade)" />
+                <path d="M30 150h180v14c-10 10-14-4-26 4s-14 12-26 4-14-6-26 2-14 10-26 2-14-8-26 0-14 8-24-4z" fill="#fff6f0" />
+
+                <g stroke-linecap="round" stroke-width="3.2" fill="none">
+                  <path d="M50 186l5-2M78 194l5 2M104 184l5 3M132 196l5-3M160 186l5 2M186 194l4-3" stroke="#ffd166" />
+                  <path d="M62 178l2 5M92 190l-2 5M118 192l1 5M146 182l-1 5M172 192l3 4M198 182l1 5" stroke="#8ecae6" />
+                  <path d="M40 196l4 3M70 200l5-1M148 200l5 1M176 178l4-2" stroke="#fff" />
+                </g>
+
+                <path d="M52 98h136v56c0 6-30 10-68 10s-68-4-68-10z" fill="var(--paper)" />
+                <path d="M52 98h136v56c0 6-30 10-68 10s-68-4-68-10z" fill="url(#cake-shade)" />
+                <path d="M52 98h136v16c-8 10-12-4-22 4s-12 12-22 4-12-6-22 2-12 10-22 2-12-8-22 0-12 8-26-4z" fill="var(--accent)" />
+                <ellipse cx="120" cy="98" rx="68" ry="9" fill="var(--accent)" />
+                <ellipse cx="120" cy="96" rx="68" ry="8" fill="#fff" opacity=".28" />
+
+                <g fill="#d90429">
+                  <circle cx="76" cy="132" r="5.5" />
+                  <circle cx="76" cy="130.5" r="1.6" fill="#fff" opacity=".7" />
+                  <circle cx="120" cy="136" r="5.5" />
+                  <circle cx="120" cy="134.5" r="1.6" fill="#fff" opacity=".7" />
+                  <circle cx="164" cy="132" r="5.5" />
+                  <circle cx="164" cy="130.5" r="1.6" fill="#fff" opacity=".7" />
+                </g>
+
+                <g id="candles"></g>
+              </svg>
+
+              <p class="cake-count" id="cakeCount">0 of 5 blown out</p>
+              <button id="micBtn" class="link-btn" type="button">🎤 Blow with your mic</button>
+              <button class="btn story-btn" id="cakeNext" type="button" disabled>Continue</button>
+            </div>
+          </section>
+
+          <!-- Page 4: end / replay -->
+          <section class="story-page" id="pageEnd" aria-label="The end">
+            <div class="page-inner">
+              <p class="story-kicker">Sent with love</p>
+              <h2 class="story-title end-title">Happy birthday <span id="endToName"></span></h2>
+              <p class="story-hint end-hint">Hope your day is as lovely as you are.</p>
+              <p class="story-from">With all my love,<br /><span id="endFromName"></span></p>
+              <div class="end-actions">
+                <button id="replayBtn" class="btn story-btn" type="button">Replay the letter</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-foot">Made for birthdays · A letter they have to unseal · Created by <strong>iDee</strong></footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
