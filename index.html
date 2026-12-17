@@ -33,8 +33,8 @@
     <section class="hero">
       <h1>Make a birthday letter<br />they have to <em>unseal</em></h1>
       <p class="lede">
-        Write a birthday message, add a few memories, seal it with a wax stamp and send the link.
-        They break the seal and swipe through the letter, your photos &amp; videos and the cake. 🎉
+        Write a birthday message, pick love or friendship swipes, seal it with a wax stamp and send the link.
+        They break the seal and swipe through your message, your swipes and the cake. 🎉
       </p>
     </section>
 
@@ -55,14 +55,28 @@
         <textarea id="message" name="message" rows="4" maxlength="600" required
           placeholder="Happy birthday! Wishing you a day full of cake, laughter and everything you love…"></textarea>
         <span class="counter" id="msgCount">0 / 600</span>
-        <span class="hint-inline">Tip: this is page one of three — then your memories, then the cake.</span>
+        <span class="hint-inline">Tip: this is page one of three — then your swipes, then the cake.</span>
       </div>
 
       <div class="field">
-        <label for="photo">Photos or videos of your memories <span class="muted">(optional)</span></label>
-        <input id="photo" name="photo" type="file" accept="image/*,video/*" multiple />
-        <div class="photo-preview" id="photoPreview" hidden></div>
-        <span class="hint-inline" id="photoHint">Add up to 6 photos or short videos — they become the memories page. Add an optional note for each one (otherwise it says “US”).</span>
+        <label>Swipe cards <span class="muted">(pick one)</span></label>
+        <div class="swipe-pick" role="radiogroup" aria-label="Swipe card style">
+          <label class="swipe-option">
+            <input type="radio" name="swipeType" value="love" checked />
+            <span class="swipe-option-ui">
+              <span class="swipe-option-title">Love swipes</span>
+              <span class="swipe-option-sub">Sweet, romantic notes</span>
+            </span>
+          </label>
+          <label class="swipe-option">
+            <input type="radio" name="swipeType" value="friendship" />
+            <span class="swipe-option-ui">
+              <span class="swipe-option-title">Friendship swipes</span>
+              <span class="swipe-option-sub">Warm, fun birthday notes</span>
+            </span>
+          </label>
+        </div>
+        <span class="hint-inline">These become the second page. No photos or videos, so the link stays short.</span>
       </div>
 
       <div class="field">
@@ -84,7 +98,7 @@
         <a id="previewBtn" class="btn ghost" href="#" target="_blank" rel="noopener">Open preview</a>
         <button id="againBtn" class="btn ghost" type="button">Make another</button>
       </div>
-      <p id="linkWarning" class="warn" hidden>⚠️ This link is very long because of the photos/videos. Some messaging apps may cut it off.</p>
+      <p id="linkWarning" class="warn" hidden>⚠️ This link is a bit long. Some messaging apps may cut it off.</p>
       <p class="hint">Anyone with the link can read it, so share it only with the birthday person.</p>
     </section>
 
@@ -151,14 +165,22 @@
             </div>
           </section>
 
-          <!-- Page 2: photos/videos of memories -->
-          <section class="story-page" id="pageMemories" aria-label="Photos and videos of your memories">
+          <!-- Page 2: love/friendship swipes -->
+          <section class="story-page" id="pageSwipes" aria-label="Swipe cards">
             <div class="page-inner">
-              <h1 class="story-title memory-title" id="memoryTitle">US</h1>
-              <div class="memory-deck" id="memoryDeck" role="button" tabindex="0" aria-label="Photos and videos of your memories. Tap for the next one."></div>
-              <div class="story-dots" id="memoryDots" aria-hidden="true"></div>
-              <p class="story-hint" id="memoryHint">Tap for the next memory</p>
-              <button class="btn story-btn" id="memoryNext" type="button">Next memory</button>
+              <p class="story-kicker" id="swipeKicker">Little notes</p>
+              <h1 class="story-title" id="swipeTitle">Love swipes</h1>
+              <div class="swipe-deck" id="swipeDeck" role="button" tabindex="0" aria-label="Swipe cards. Tap for the next card.">
+                <div class="swipe-card" id="swipeCard">
+                  <span class="swipe-badge" aria-hidden="true">♥</span>
+                  <p class="swipe-no" id="swipeNo">1 of 5</p>
+                  <p class="swipe-text" id="swipeText"></p>
+                  <p class="swipe-big" id="swipeBig" aria-hidden="true">1</p>
+                </div>
+              </div>
+              <div class="story-dots" id="swipeDots" aria-hidden="true"></div>
+              <p class="story-hint" id="swipeHint">Tap for the next card</p>
+              <button class="btn story-btn" id="swipeNext" type="button">Next card</button>
             </div>
           </section>
 
